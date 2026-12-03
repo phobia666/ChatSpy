@@ -43,6 +43,8 @@ const SOURCE_TYPE_ALIASES: Record<string, SourceType> = {
   slack: "slack",
   chat: "slack",
   message: "slack",
+  ticket: "slack",
+  incident_ticket: "slack",
   monitoring_alert: "monitoring_alert",
   alert: "monitoring_alert",
   metric: "monitoring_alert",
@@ -54,6 +56,8 @@ const SOURCE_TYPE_ALIASES: Record<string, SourceType> = {
   deploy: "deployment_log",
   application_log: "deployment_log",
   app_log: "deployment_log",
+  runbook_action: "deployment_log",
+  runbook: "deployment_log",
 };
 
 function validateRecord(raw: any, index: number, seenIds: Set<string>): { valid: boolean; record?: EventRecord; error?: string } {
