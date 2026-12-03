@@ -39,6 +39,23 @@ interface FileValidationResult {
 
 const VALID_SOURCE_TYPES: SourceType[] = ["slack", "monitoring_alert", "deployment_log"];
 
+const SOURCE_TYPE_ALIASES: Record<string, SourceType> = {
+  slack: "slack",
+  chat: "slack",
+  message: "slack",
+  monitoring_alert: "monitoring_alert",
+  alert: "monitoring_alert",
+  metric: "monitoring_alert",
+  metric_snapshot: "monitoring_alert",
+  database_event: "monitoring_alert",
+  db_event: "monitoring_alert",
+  deployment_log: "deployment_log",
+  deployment: "deployment_log",
+  deploy: "deployment_log",
+  application_log: "deployment_log",
+  app_log: "deployment_log",
+};
+
 function validateRecord(raw: any, index: number, seenIds: Set<string>): { valid: boolean; record?: EventRecord; error?: string } {
   if (!raw || typeof raw !== "object") {
     return { valid: false, error: `Record #${index + 1}: Not a valid JSON object` };
@@ -47,7 +64,7 @@ function validateRecord(raw: any, index: number, seenIds: Set<string>): { valid:
   // Gracefully resolve aliases
   const source_id = raw.source_id || raw.event_id || raw.alert_id || raw.id;
   const rawTs = raw.timestamp || raw.ts || raw.fired_at || raw.created_at;
-  let source_type = raw.source_type;
+  let source_type = raw.source_type ? SOURCE_TYPE_ALIASES[String(raw.source_type).trim().toLowerCase()] ?? raw.source_type : undefined;
   if (!source_type) {
     if (raw.speaker || raw.channel || raw.thread_ts) source_type = "slack";
     else if (raw.monitor || raw.severity || raw.metric) source_type = "monitoring_alert";
