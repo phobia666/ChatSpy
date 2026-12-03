@@ -12,9 +12,12 @@ import {
   AlertCircle,
   WifiOff,
   Sparkles,
+  LogOut,
+  Trash2,
 } from "lucide-react";
 import type { Investigation } from "@/types/extra";
-import { fetchInvestigations, relTime } from "@/lib/investigations";
+import { clearAllInvestigations, fetchInvestigations, relTime, removeInvestigation } from "@/lib/investigations";
+import { useAuth } from "@/lib/auth";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +29,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggleCollapse, onCloseMobile, className }: SidebarProps) {
+  const { user, logout } = useAuth();
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
   // Get active invId from query params
@@ -174,12 +178,25 @@ export function Sidebar({ collapsed, onToggleCollapse, onCloseMobile, className 
       {/* Recent investigations section */}
       {!collapsed ? (
         <div className="flex min-h-0 flex-1 flex-col px-3">
-          <div className="flex items-center justify-between pb-2">
+          <div className="flex items-center justify-between gap-1 pb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Recent investigations
             </span>
+            {investigations.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void clearAllInvestigations()}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
+                title="Clear recent investigations"
+              >
+                <Trash2 className="size-3" />
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+          <div className="pb-2">
             {/* Filter buttons: All, Mine, Others */}
-            <div className="flex rounded-md bg-secondary/80 p-0.5 text-[10px]">
+            <div className="inline-flex rounded-md bg-secondary/80 p-0.5 text-[10px]">
               {(["all", "mine", "others"] as const).map((f) => (
                 <button
                   key={f}
@@ -244,11 +261,26 @@ export function Sidebar({ collapsed, onToggleCollapse, onCloseMobile, className 
                           <span className="line-clamp-1 text-xs font-medium text-foreground group-hover:text-primary">
                             {inv.title}
                           </span>
-                          {!inv.is_mine && (
-                            <span className="shrink-0 text-muted-foreground/60" title="Demo dataset">
-                              <Sparkles className="size-3 text-amber-500/70" />
-                            </span>
-                          )}
+                          <div className="flex shrink-0 items-center gap-1">
+                            {!inv.is_mine && (
+                              <span className="text-muted-foreground/60" title="Demo dataset">
+                                <Sparkles className="size-3 text-amber-500/70" />
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                void removeInvestigation(inv.id);
+                              }}
+                              className="rounded p-0.5 text-muted-foreground/60 opacity-0 transition-opacity hover:bg-destructive/15 hover:text-destructive group-hover:opacity-100 focus:opacity-100"
+                              title="Delete investigation"
+                              aria-label={`Delete ${inv.title}`}
+                            >
+                              <Trash2 className="size-3" />
+                            </button>
+                          </div>
                         </div>
 
                         <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
@@ -324,8 +356,67 @@ export function Sidebar({ collapsed, onToggleCollapse, onCloseMobile, className 
         </div>
       )}
 
-      {/* Footer / Toggle for collapsed mode on desktop */}
-      {collapsed && (
+      {/* User Session Footer */}
+      {user && (
+        <div className={cn("border-t p-2", collapsed ? "flex flex-col items-center gap-2" : "flex items-center justify-between gap-2 px-3 py-2.5")}>
+          {!collapsed ? (
+            <>
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold uppercase text-primary">
+                  {user.username.slice(0, 2)}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-medium text-foreground">{user.username}</div>
+                  <div className="text-[10px] text-muted-foreground">Personal session</div>
+                </div>
+              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      logout();
+                      onCloseMobile?.();
+                    }}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                    title="Sign out"
+                    aria-label="Sign out"
+                  >
+                    <LogOut className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">Sign out</TooltipContent>
+              </Tooltip>
+            </>
+          ) : (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      logout();
+                      onCloseMobile?.();
+                    }}
+                    className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                    title="Sign out"
+                    aria-label="Sign out"
+                  >
+                    <LogOut className="size-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">Sign out ({user.username})</TooltipContent>
+              </Tooltip>
+              <button
+                onClick={onToggleCollapse}
+                className="hidden size-8 md:flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                title="Expand sidebar"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {!user && collapsed && (
         <div className="hidden border-t p-2 md:flex justify-center">
           <button
             onClick={onToggleCollapse}

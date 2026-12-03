@@ -3,19 +3,22 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useNavigate,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { Loader2, Menu, X } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Sidebar } from "@/components/Sidebar";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import { USE_MOCK } from "@/api";
 
 function NotFoundComponent() {
@@ -124,75 +127,122 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+function AuthenticatedLayout() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const currentPath = useRouterState({ select: (s) => s.location.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isLoginRoute = currentPath === "/login";
+
+  // Route middleware: redirect unauthenticated users to /login, and authenticated users away from /login
+  useEffect(() => {
+    if (loading) return;
+    if (!user && !isLoginRoute) {
+      navigate({ to: "/login", replace: true });
+    } else if (user && isLoginRoute) {
+      navigate({ to: "/", replace: true });
+    }
+  }, [user, loading, isLoginRoute, navigate]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+          <Loader2 className="size-4 animate-spin text-primary" />
+          <span>Verifying session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user && !isLoginRoute) {
+    return null;
+  }
+
+  if (isLoginRoute) {
+    return (
+      <main className="min-h-screen w-screen overflow-y-auto bg-background text-foreground">
+        <Outlet />
+      </main>
+    );
+  }
+
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={150}>
-        <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
-          {/* Desktop Left Sidebar */}
-          <div className="hidden md:flex h-full shrink-0">
+    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
+      {/* Desktop Left Sidebar */}
+      <div className="hidden md:flex h-full shrink-0">
+        <Sidebar
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((c) => !c)}
+        />
+      </div>
+
+      {/* Mobile Hamburger Drawer & Backdrop */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col bg-card shadow-2xl">
+            <div className="absolute right-2 top-2 z-20">
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="flex size-8 items-center justify-center rounded-md hover:bg-accent text-muted-foreground hover:text-foreground"
+                aria-label="Close menu"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
             <Sidebar
-              collapsed={collapsed}
-              onToggleCollapse={() => setCollapsed((c) => !c)}
+              collapsed={false}
+              onToggleCollapse={() => {}}
+              onCloseMobile={() => setMobileOpen(false)}
+              className="w-full border-r-0"
             />
           </div>
-
-          {/* Mobile Hamburger Drawer & Backdrop */}
-          {mobileOpen && (
-            <div className="fixed inset-0 z-50 flex md:hidden">
-              <div
-                className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
-                onClick={() => setMobileOpen(false)}
-              />
-              <div className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col bg-card shadow-2xl">
-                <div className="absolute right-2 top-2 z-20">
-                  <button
-                    onClick={() => setMobileOpen(false)}
-                    className="flex size-8 items-center justify-center rounded-md hover:bg-accent text-muted-foreground hover:text-foreground"
-                    aria-label="Close menu"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </div>
-                <Sidebar
-                  collapsed={false}
-                  onToggleCollapse={() => {}}
-                  onCloseMobile={() => setMobileOpen(false)}
-                  className="w-full border-r-0"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Main Area with Mobile Top Bar */}
-          <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
-            {/* Mobile Header */}
-            <div className="flex h-12 items-center justify-between border-b px-4 md:hidden shrink-0 bg-card/60 backdrop-blur">
-              <button
-                onClick={() => setMobileOpen(true)}
-                className="flex size-8 items-center justify-center rounded-md hover:bg-accent text-muted-foreground"
-                aria-label="Open menu"
-              >
-                <Menu className="size-5" />
-              </button>
-              <span className="text-xs font-semibold">Incident Investigator</span>
-              <span className="rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">
-                {USE_MOCK ? "mock" : "live"}
-              </span>
-            </div>
-
-            {/* Page Content Outlet */}
-            <main className="flex-1 min-h-0 overflow-y-auto">
-              <Outlet />
-            </main>
-          </div>
         </div>
-      </TooltipProvider>
-      <Toaster theme="dark" />
+      )}
+
+      {/* Main Area with Mobile Top Bar */}
+      <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
+        {/* Mobile Header */}
+        <div className="flex h-12 items-center justify-between border-b px-4 md:hidden shrink-0 bg-card/60 backdrop-blur">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="flex size-8 items-center justify-center rounded-md hover:bg-accent text-muted-foreground"
+            aria-label="Open menu"
+          >
+            <Menu className="size-5" />
+          </button>
+          <span className="text-xs font-semibold">Incident Investigator</span>
+          <span className="rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">
+            {USE_MOCK ? "mock" : "live"}
+          </span>
+        </div>
+
+        {/* Page Content Outlet */}
+        <main className="flex-1 min-h-0 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider delayDuration={150}>
+          <AuthenticatedLayout />
+        </TooltipProvider>
+        <Toaster theme="dark" />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

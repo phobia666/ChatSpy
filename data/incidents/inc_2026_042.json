@@ -16,7 +16,12 @@
       "cluster": "prod-us-east-1"
     },
     "embedding_text": "[DEPLOYMENT] [2026-10-30T13:45:00Z] checkout-service (devops-bot): DEPLOYMENT SUCCESSFUL: checkout-service v2.4.1 deployed to cluster prod-us-east-1 by marcus.eng. Git commit a1f9c8d: 'Optimize checkout DB queries and connection pooling settings'.",
-    "tags": ["deployment", "checkout-service", "release", "v2.4.1"]
+    "tags": [
+      "deployment",
+      "checkout-service",
+      "release",
+      "v2.4.1"
+    ]
   },
   {
     "source_id": "SLACK-300",
@@ -32,7 +37,10 @@
       "author": "marcus.eng"
     },
     "embedding_text": "[SLACK] [2026-10-30T13:48:15Z] #deployments (marcus.eng): v2.4.1 deployed to prod us-east-1. Healthchecks green, monitoring for 15 mins.",
-    "tags": ["slack", "deployment-watch"]
+    "tags": [
+      "slack",
+      "deployment-watch"
+    ]
   },
   {
     "source_id": "ALERT-201",
@@ -51,7 +59,12 @@
       "endpoint": "/api/v1/checkout"
     },
     "embedding_text": "[ALERT] [2026-10-30T14:02:00Z] checkout-service (datadog-monitor): CRITICAL: checkout-service P99 latency exceeded 2000ms threshold (measured: 2840ms). Triggered by rule LatencyAlert-Prod on endpoint /api/v1/checkout.",
-    "tags": ["alert", "latency", "critical", "checkout"]
+    "tags": [
+      "alert",
+      "latency",
+      "critical",
+      "checkout"
+    ]
   },
   {
     "source_id": "SLACK-301",
@@ -67,7 +80,11 @@
       "author": "alice.dev"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:04:10Z] #incidents-prod (alice.dev): Seeing an alert for checkout latency. Investigating error rates on Stripe webhooks and checkout endpoint.",
-    "tags": ["slack", "first-notice", "triage"]
+    "tags": [
+      "slack",
+      "first-notice",
+      "triage"
+    ]
   },
   {
     "source_id": "ALERT-202",
@@ -86,7 +103,12 @@
       "severity": "WARNING"
     },
     "embedding_text": "[ALERT] [2026-10-30T14:05:30Z] postgres-db-primary (cloudwatch-alerts): WARNING: postgres-db-primary connection count reached 85% of max pool size (425/500 active connections). High connection allocation rate detected.",
-    "tags": ["alert", "database", "connections", "warning"]
+    "tags": [
+      "alert",
+      "database",
+      "connections",
+      "warning"
+    ]
   },
   {
     "source_id": "SLACK-302",
@@ -104,7 +126,12 @@
       "role": "Incident Commander"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:07:00Z] #incidents-prod (bob.lead): Declaring SEV-1 incident INC-2026-042 for checkout latency degradation. I am Incident Commander. @alice.dev @marcus.eng please join the bridge.",
-    "tags": ["slack", "incident-declared", "sev-1", "incident-commander"]
+    "tags": [
+      "slack",
+      "incident-declared",
+      "sev-1",
+      "incident-commander"
+    ]
   },
   {
     "source_id": "SLACK-303",
@@ -120,7 +147,11 @@
       "author": "marcus.eng"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:08:30Z] #incidents-prod (marcus.eng): Joined bridge. Looking into recent deployment v2.4.1 that went out at 13:45.",
-    "tags": ["slack", "responder", "deployment-investigation"]
+    "tags": [
+      "slack",
+      "responder",
+      "deployment-investigation"
+    ]
   },
   {
     "source_id": "SLACK-304",
@@ -137,7 +168,11 @@
       "hypothesis": "disk full on postgres-primary"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:12:00Z] #incidents-prod (charlie.ops): Could this be the disk filling up on postgres-primary? We had a log rotation issue last month that locked up connections.",
-    "tags": ["slack", "hypothesis", "red-herring"]
+    "tags": [
+      "slack",
+      "hypothesis",
+      "red-herring"
+    ]
   },
   {
     "source_id": "ALERT-203",
@@ -154,7 +189,12 @@
       "status": "HEALTHY"
     },
     "embedding_text": "[ALERT] [2026-10-30T14:14:20Z] postgres-db-primary (cloudwatch-alerts): INFO: postgres-db-primary disk space utilization is normal at 34% (660GB available). Disk I/O operations are within standard operating baselines.",
-    "tags": ["alert", "database", "disk", "disproof"]
+    "tags": [
+      "alert",
+      "database",
+      "disk",
+      "disproof"
+    ]
   },
   {
     "source_id": "SLACK-305",
@@ -173,7 +213,12 @@
       "issue_type": "connection_leak"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:16:45Z] #incidents-prod (eve.sec): Found the issue! Looked at git diff for v2.4.1 commit a1f9c8d. In db_pool.py, the new async query wrapper does not release the connection back to the pool if client timeout occurs during HTTP requests. Connections stay orphaned until timeout. We are leaking DB connections rapidly.",
-    "tags": ["slack", "root-cause", "code-diff", "db-leak"]
+    "tags": [
+      "slack",
+      "root-cause",
+      "code-diff",
+      "db-leak"
+    ]
   },
   {
     "source_id": "ALERT-204",
@@ -192,7 +237,12 @@
       "severity": "CRITICAL"
     },
     "embedding_text": "[ALERT] [2026-10-30T14:18:00Z] checkout-service (datadog-monitor): CRITICAL: checkout-service database connection pool exhausted (500/500 connections in use). Endpoint /api/v1/checkout error rate surged to 18.4% (HTTP 500 Internal Server Error).",
-    "tags": ["alert", "pool-exhaustion", "http-500", "critical"]
+    "tags": [
+      "alert",
+      "pool-exhaustion",
+      "http-500",
+      "critical"
+    ]
   },
   {
     "source_id": "SLACK-306",
@@ -210,7 +260,11 @@
       "target_version": "v2.4.0"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:20:10Z] #incidents-prod (bob.lead): Confirmed root cause. Approved: Rollback checkout-service immediately to v2.4.0. Marcus please trigger.",
-    "tags": ["slack", "decision", "rollback"]
+    "tags": [
+      "slack",
+      "decision",
+      "rollback"
+    ]
   },
   {
     "source_id": "DEPLOY-102",
@@ -230,7 +284,12 @@
       "environment": "production"
     },
     "embedding_text": "[DEPLOYMENT] [2026-10-30T14:22:00Z] checkout-service (devops-bot): ROLLBACK TRIGGERED: checkout-service rolled back from v2.4.1 to v2.4.0 (commit 7e4b21a) in cluster prod-us-east-1 by marcus.eng. 12 pods restarted with prior stable image.",
-    "tags": ["deployment", "rollback", "checkout-service", "v2.4.0"]
+    "tags": [
+      "deployment",
+      "rollback",
+      "checkout-service",
+      "v2.4.0"
+    ]
   },
   {
     "source_id": "SLACK-307",
@@ -246,7 +305,11 @@
       "author": "marcus.eng"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:26:30Z] #incidents-prod (marcus.eng): Rollback to v2.4.0 complete across all 12 pods. Active connections dropping rapidly down to 120.",
-    "tags": ["slack", "recovery", "rollback-complete"]
+    "tags": [
+      "slack",
+      "recovery",
+      "rollback-complete"
+    ]
   },
   {
     "source_id": "ALERT-205",
@@ -265,7 +328,12 @@
       "severity": "RESOLVED"
     },
     "embedding_text": "[ALERT] [2026-10-30T14:28:00Z] checkout-service (datadog-monitor): RESOLVED: checkout-service P99 latency recovered to 142ms (threshold < 2000ms). HTTP 500 error rate returned to baseline (0.02%). Active DB connections normalized at 88/500.",
-    "tags": ["alert", "recovery", "resolved", "checkout"]
+    "tags": [
+      "alert",
+      "recovery",
+      "resolved",
+      "checkout"
+    ]
   },
   {
     "source_id": "SLACK-308",
@@ -282,7 +350,11 @@
       "status": "MONITORING"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:30:00Z] #incidents-prod (bob.lead): Metrics stable and checkout errors zeroed out. Downgrading SEV-1 to MONITORING. Thanks everyone for fast triage. Post-mortem scheduled for tomorrow 10am.",
-    "tags": ["slack", "downgrade", "monitoring"]
+    "tags": [
+      "slack",
+      "downgrade",
+      "monitoring"
+    ]
   },
   {
     "source_id": "SLACK-309",
@@ -299,7 +371,10 @@
       "status": "UNPROVEN_HYPOTHESIS"
     },
     "embedding_text": "[SLACK] [2026-10-30T14:45:00Z] #incidents-prod (alice.dev): Post-mortem note: Someone asked if Stripe webhook latency from the upstream provider caused the initial slowdown before the connection leak compounded it. We have no upstream tracing data to verify this hypothesis, so it remains unproven.",
-    "tags": ["slack", "unproven-hypothesis", "post-mortem"]
+    "tags": [
+      "slack",
+      "unproven-hypothesis",
+      "post-mortem"
+    ]
   }
 ]
-

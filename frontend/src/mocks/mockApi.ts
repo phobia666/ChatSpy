@@ -179,3 +179,14 @@ export async function saveInvestigation(inv: Investigation): Promise<Investigati
   if (idx >= 0) investigations[idx] = inv; else investigations.push(inv);
   return inv;
 }
+
+export async function deleteInvestigation(id: string): Promise<void> {
+  await delay(50);
+  if (!investigations) investigations = seedInvestigations();
+  investigations = investigations.filter((i) => i.id !== id);
+}
+
+export async function clearInvestigations(): Promise<void> {
+  await delay(50);
+  investigations = [];
+}

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ImportRouteImport } from './routes/import'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as InvestigateIndexRouteImport } from './routes/investigate/index'
 import { Route as InvestigateIncidentIdRouteImport } from './routes/investigate/$incidentId'
 
@@ -30,6 +31,11 @@ const ImportRoute = ImportRouteImport.update({
   path: '/import',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InvestigateIndexRoute = InvestigateIndexRouteImport.update({
   id: '/investigate/',
   path: '/investigate/',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/import': typeof ImportRoute
+  '/login': typeof LoginRoute
   '/investigate/$incidentId': typeof InvestigateIncidentIdRoute
   '/investigate/': typeof InvestigateIndexRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/import': typeof ImportRoute
+  '/login': typeof LoginRoute
   '/investigate/$incidentId': typeof InvestigateIncidentIdRoute
   '/investigate': typeof InvestigateIndexRoute
 }
@@ -60,6 +68,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/import': typeof ImportRoute
+  '/login': typeof LoginRoute
   '/investigate/$incidentId': typeof InvestigateIncidentIdRoute
   '/investigate/': typeof InvestigateIndexRoute
 }
@@ -69,16 +78,23 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/import'
+    | '/login'
     | '/investigate/$incidentId'
     | '/investigate/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/dashboard' | '/import' | '/investigate/$incidentId' | '/investigate'
+    | '/'
+    | '/dashboard'
+    | '/import'
+    | '/login'
+    | '/investigate/$incidentId'
+    | '/investigate'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
     | '/import'
+    | '/login'
     | '/investigate/$incidentId'
     | '/investigate/'
   fileRoutesById: FileRoutesById
@@ -87,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   ImportRoute: typeof ImportRoute
+  LoginRoute: typeof LoginRoute
   InvestigateIncidentIdRoute: typeof InvestigateIncidentIdRoute
   InvestigateIndexRoute: typeof InvestigateIndexRoute
 }
@@ -114,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/investigate/': {
       id: '/investigate/'
       path: '/investigate'
@@ -135,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   ImportRoute: ImportRoute,
+  LoginRoute: LoginRoute,
   InvestigateIncidentIdRoute: InvestigateIncidentIdRoute,
   InvestigateIndexRoute: InvestigateIndexRoute,
 }

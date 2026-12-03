@@ -40,6 +40,13 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = Field(default="")
     LLM_MODEL_NAME: str = Field(default="gemini-3.8-flash")
 
+    # Auth / Session
+    AUTH_SECRET: str = Field(
+        default="dev-incident-investigator-secret-change-in-prod",
+        description="HMAC secret used to sign session tokens",
+    )
+    AUTH_TOKEN_TTL_SECONDS: int = Field(default=86400 * 7, gt=0)
+
     # CORS
     CORS_ORIGINS: Union[list[str], str] = Field(
         default=["*"],

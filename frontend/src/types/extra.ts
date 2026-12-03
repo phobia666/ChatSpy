@@ -19,6 +19,21 @@ export interface Investigation {
   questions: InvestigationQuestion[];
 }
 
+export interface IngestRequest {
+  incident_id: string;
+  events: Array<{
+    source_id: string;
+    timestamp: string;
+    source_type: string;
+    author_or_actor: string;
+    channel_or_service: string;
+    summary: string;
+    raw_content: string;
+    structured_payload?: Record<string, unknown>;
+    tags?: string[];
+  }>;
+}
+
 export interface IngestResponse {
   incident_id: string;
   ingested_count: number;
