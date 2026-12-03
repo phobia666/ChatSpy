@@ -59,3 +59,9 @@ frontend/.dist/
 *.swo
 .DS_Store
 Thumbs.db
+
+
+# Generated frontend deployment files
+frontend/.netlify/
+frontend/dist/
+frontend/.output/
